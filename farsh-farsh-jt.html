@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Farsh Farsh JT</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Boogaloo&family=Fredoka+One&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #1a0a2e;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    overflow: hidden;
+    font-family: 'Boogaloo', cursive;
+  }
+
+  /* Starfield */
+  .stars {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .star {
+    position: absolute;
+    border-radius: 50%;
+    background: white;
+    animation: twinkle 2s infinite alternate;
+  }
+  @keyframes twinkle {
+    from { opacity: 0.2; }
+    to { opacity: 1; }
+  }
+
+  #game-wrapper {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  h1 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 3rem;
+    color: #f7c948;
+    text-shadow: 4px 4px 0 #7b3f00, 0 0 30px #f7c948aa;
+    letter-spacing: 4px;
+    animation: wobble-title 3s ease-in-out infinite;
+  }
+  @keyframes wobble-title {
+    0%,100% { transform: rotate(-1deg); }
+    50% { transform: rotate(1deg); }
+  }
+
+  #game-container {
+    position: relative;
+    width: 800px;
+    height: 220px;
+    background: linear-gradient(180deg, #0d001a 0%, #1c0a3a 60%, #2a1050 100%);
+    border: 3px solid #f7c948;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 0 40px #f7c94855, inset 0 0 60px #00000088;
+    cursor: pointer;
+  }
+
+  /* Ground */
+  #ground {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 38px;
+    background: linear-gradient(180deg, #3d1f6b 0%, #2a1050 100%);
+    border-top: 3px dashed #f7c94888;
+  }
+
+  /* Ground scrolling dots */
+  .ground-dot {
+    position: absolute;
+    bottom: 10px;
+    width: 8px; height: 8px;
+    background: #f7c94866;
+    border-radius: 50%;
+    animation: scroll-dot linear infinite;
+  }
+  @keyframes scroll-dot {
+    from { transform: translateX(0); }
+    to { transform: translateX(-100%); }
+  }
+
+  /* Score */
+  #score-display {
+    position: absolute;
+    top: 10px; right: 14px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.4rem;
+    color: #f7c948;
+    text-shadow: 2px 2px 0 #7b3f00;
+    z-index: 10;
+  }
+
+  /* HI score */
+  #hi-display {
+    position: absolute;
+    top: 10px; left: 14px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1rem;
+    color: #f7c94899;
+    z-index: 10;
+  }
+
+  /* Overlay */
+  #overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 20;
+    background: #00000055;
+    border-radius: 10px;
+  }
+  #overlay h2 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 2.2rem;
+    color: #f7c948;
+    text-shadow: 3px 3px 0 #7b3f00;
+    margin-bottom: 8px;
+  }
+  #overlay p {
+    font-size: 1.2rem;
+    color: #e0c0ff;
+    margin-bottom: 4px;
+  }
+  .blink {
+    animation: blink 1s infinite;
+  }
+  @keyframes blink {
+    0%,100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  /* Sasquatch Canvas */
+  #canvas {
+    position: absolute;
+    bottom: 38px;
+    left: 0;
+    width: 100%;
+    height: 182px;
+  }
+
+  /* Clouds */
+  .cloud {
+    position: absolute;
+    opacity: 0.25;
+    animation: cloud-scroll linear infinite;
+  }
+  @keyframes cloud-scroll {
+    from { transform: translateX(820px); }
+    to { transform: translateX(-200px); }
+  }
+
+  #instructions {
+    font-size: 1rem;
+    color: #b090e0;
+    letter-spacing: 1px;
+  }
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+
+<div id="game-wrapper">
+  <h1>🦶 FARSH FARSH JT 🦶</h1>
+
+  <div id="game-container" tabindex="0">
+    <!-- Clouds -->
+    <svg class="cloud" style="top:30px; animation-duration:14s;" width="90" height="40" viewBox="0 0 90 40">
+      <ellipse cx="45" cy="30" rx="42" ry="14" fill="#c080ff"/>
+      <ellipse cx="30" cy="22" rx="22" ry="16" fill="#c080ff"/>
+      <ellipse cx="60" cy="20" rx="18" ry="13" fill="#c080ff"/>
+    </svg>
+    <svg class="cloud" style="top:15px; animation-duration:20s; animation-delay:-7s;" width="60" height="28" viewBox="0 0 60 28">
+      <ellipse cx="30" cy="20" rx="28" ry="10" fill="#c080ff"/>
+      <ellipse cx="20" cy="14" rx="14" ry="10" fill="#c080ff"/>
+      <ellipse cx="42" cy="13" rx="12" ry="9" fill="#c080ff"/>
+    </svg>
+
+    <!-- Moon -->
+    <svg style="position:absolute;top:10px;left:20px;opacity:0.7;" width="36" height="36" viewBox="0 0 36 36">
+      <circle cx="18" cy="18" r="16" fill="#f7e08a"/>
+      <circle cx="24" cy="12" r="14" fill="#1c0a3a"/>
+    </svg>
+
+    <canvas id="canvas" width="800" height="182"></canvas>
+
+    <div id="ground"></div>
+    <div id="score-display">SCORE: <span id="score">0</span></div>
+    <div id="hi-display">HI: <span id="hi">0</span></div>
+
+    <div id="overlay" id="overlay">
+      <h2>🦣 FARSH FARSH JT 🦣</h2>
+      <p>The Strangest Sasquatch in the Forest</p>
+      <br>
+      <p class="blink">PRESS SPACE / TAP TO START</p>
+    </div>
+  </div>
+
+  <div id="instructions">SPACE / TAP → Jump &nbsp;|&nbsp; Avoid the obstacles!</div>
+</div>
+
+<script>
+// ---- Stars ----
+const starsEl = document.getElementById('stars');
+for (let i = 0; i < 100; i++) {
+  const s = document.createElement('div');
+  s.className = 'star';
+  const size = Math.random() * 2.5 + 0.5;
+  s.style.cssText = `width:${size}px;height:${size}px;top:${Math.random()*100}%;left:${Math.random()*100}%;animation-delay:${Math.random()*3}s;animation-duration:${1+Math.random()*2}s`;
+  starsEl.appendChild(s);
+}
+
+// ---- Game ----
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const W = canvas.width, H = canvas.height;
+
+const GROUND = H; // bottom of canvas = ground level
+const scoreEl = document.getElementById('score');
+const hiEl = document.getElementById('hi');
+const overlay = document.getElementById('overlay');
+const container = document.getElementById('game-container');
+
+let gameState = 'idle'; // idle, running, dead
+let score = 0, hiScore = 0, frame = 0, speed = 4;
+let animReq;
+
+// ---- Sasquatch ----
+const sq = {
+  x: 90,
+  y: 0,           // feet y position (0 = ground)
+  vy: 0,
+  isJumping: false,
+  walkFrame: 0,
+  jumpFrame: 0,
+  // wobble
+  wobbleX: 0,
+  wobblePhase: 0,
+};
+
+function jump() {
+  if (!sq.isJumping) {
+    sq.vy = -14;
+    sq.isJumping = true;
+    sq.jumpFrame = 0;
+  }
+}
+
+// ---- Obstacles ----
+const obstacles = [];
+let obstacleCooldown = 80;
+
+function spawnObstacle() {
+  const types = ['rock', 'tree', 'ufo'];
+  const t = types[Math.floor(Math.random() * types.length)];
+  let h, w;
+  if (t === 'rock') { w = 28 + Math.random()*16; h = 30 + Math.random()*20; }
+  else if (t === 'tree') { w = 20; h = 60 + Math.random()*30; }
+  else { w = 50; h = 34; }
+  obstacles.push({ x: W + 20, y: 0, w, h, type: t });
+}
+
+// ---- Drawing ----
+
+function drawSasquatch(x, footY, phase, airborne, jumpPhase) {
+  ctx.save();
+
+  // Wobble walk - exaggerated lean
+  const lean = airborne ? 0 : Math.sin(phase * 2) * 0.22;
+  const bobY = airborne ? 0 : Math.abs(Math.sin(phase * 2)) * 5;
+
+  const bx = x;
+  const by = footY - bobY; // feet
+
+  ctx.translate(bx, by);
+  ctx.rotate(lean);
+
+  const body_color = '#5a3a1a';
+  const fur_color = '#7a5230';
+  const face_color = '#c08050';
+  const eye_color = '#ffee00';
+
+  // Shadow
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 22, 7, 0, 0, Math.PI*2);
+  ctx.fillStyle = 'rgba(0,0,0,0.35)';
+  ctx.fill();
+
+  // ---- LEGS ----
+  const legPhase = airborne ? 0 : phase;
+  const lLeg = Math.sin(legPhase * 2) * 22;
+  const rLeg = -lLeg;
+
+  // Left leg (thigh + shin)
+  ctx.save();
+  ctx.translate(-10, -10);
+  ctx.rotate((lLeg * Math.PI) / 180);
+  ctx.beginPath();
+  ctx.roundRect(-6, 0, 12, 22, 5);
+  ctx.fillStyle = body_color;
+  ctx.fill();
+  // shin
+  ctx.save();
+  ctx.translate(0, 22);
+  ctx.rotate((-lLeg * 1.4 * Math.PI) / 180);
+  ctx.beginPath();
+  ctx.roundRect(-5, 0, 10, 20, 4);
+  ctx.fillStyle = fur_color;
+  ctx.fill();
+  // foot
+  ctx.translate(0, 20);
+  ctx.beginPath();
+  ctx.ellipse(airborne ? -4 : 6, 4, 12, 6, airborne ? -0.4 : 0.3, 0, Math.PI*2);
+  ctx.fillStyle = '#3a200a';
+  ctx.fill();
+  ctx.restore();
+  ctx.restore();
+
+  // Right leg
+  ctx.save();
+  ctx.translate(10, -10);
+  ctx.rotate((rLeg * Math.PI) / 180);
+  ctx.beginPath();
+  ctx.roundRect(-6, 0, 12, 22, 5);
+  ctx.fillStyle = body_color;
+  ctx.fill();
+  ctx.save();
+  ctx.translate(0, 22);
+  ctx.rotate((-rLeg * 1.4 * Math.PI) / 180);
+  ctx.beginPath();
+  ctx.roundRect(-5, 0, 10, 20, 4);
+  ctx.fillStyle = fur_color;
+  ctx.fill();
+  ctx.translate(0, 20);
+  ctx.beginPath();
+  ctx.ellipse(airborne ? 4 : -6, 4, 12, 6, airborne ? 0.4 : -0.3, 0, Math.PI*2);
+  ctx.fillStyle = '#3a200a';
+  ctx.fill();
+  ctx.restore();
+  ctx.restore();
+
+  // ---- BODY ----
+  ctx.beginPath();
+  ctx.ellipse(0, -38, 20, 28, lean * 0.5, 0, Math.PI*2);
+  ctx.fillStyle = body_color;
+  ctx.fill();
+
+  // Fur texture strips
+  for (let i = -3; i <= 3; i++) {
+    ctx.beginPath();
+    ctx.moveTo(i*5, -18);
+    ctx.lineTo(i*5 + 2, -55);
+    ctx.strokeStyle = fur_color;
+    ctx.lineWidth = 2.5;
+    ctx.globalAlpha = 0.5;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+
+  // ---- ARMS ----
+  const aPhase = airborne ? jumpPhase * 0.1 : phase;
+  const lArm = Math.cos(aPhase * 2) * 30 + (airborne ? -25 : 0);
+  const rArm = -Math.cos(aPhase * 2) * 30 + (airborne ? 25 : 0);
+
+  // Left arm
+  ctx.save();
+  ctx.translate(-18, -45);
+  ctx.rotate((lArm * Math.PI) / 180);
+  ctx.beginPath();
+  ctx.roundRect(-5, 0, 10, 26, 5);
+  ctx.fillStyle = fur_color;
+  ctx.fill();
+  // hand (big knuckles)
+  ctx.beginPath();
+  ctx.ellipse(0, 28, 8, 7, 0, 0, Math.PI*2);
+  ctx.fillStyle = face_color;
+  ctx.fill();
+  ctx.restore();
+
+  // Right arm
+  ctx.save();
+  ctx.translate(18, -45);
+  ctx.rotate((rArm * Math.PI) / 180);
+  ctx.beginPath();
+  ctx.roundRect(-5, 0, 10, 26, 5);
+  ctx.fillStyle = fur_color;
+  ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(0, 28, 8, 7, 0, 0, Math.PI*2);
+  ctx.fillStyle = face_color;
+  ctx.fill();
+  ctx.restore();
+
+  // ---- HEAD ----
+  const headWobble = airborne ? 0 : Math.sin(phase * 1.3) * 5;
+  ctx.save();
+  ctx.translate(headWobble * 0.5, 0);
+
+  // Head shape
+  ctx.beginPath();
+  ctx.ellipse(0, -72, 18, 20, 0, 0, Math.PI*2);
+  ctx.fillStyle = body_color;
+  ctx.fill();
+
+  // Sagittal crest (pointy top)
+  ctx.beginPath();
+  ctx.moveTo(-8, -84);
+  ctx.lineTo(0, -96);
+  ctx.lineTo(8, -84);
+  ctx.fillStyle = fur_color;
+  ctx.fill();
+
+  // Face
+  ctx.beginPath();
+  ctx.ellipse(2, -70, 12, 14, 0.1, 0, Math.PI*2);
+  ctx.fillStyle = face_color;
+  ctx.fill();
+
+  // Eyes - yellow glowing
+  const eyeBlink = (frame % 120 < 4) ? 1 : 0;
+  if (!eyeBlink) {
+    // Left eye
+    ctx.beginPath();
+    ctx.ellipse(-5, -74, 4, 4, 0, 0, Math.PI*2);
+    ctx.fillStyle = eye_color;
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(-5, -74, 2, 2, 0, 0, Math.PI*2);
+    ctx.fillStyle = '#000';
+    ctx.fill();
+
+    // Right eye
+    ctx.beginPath();
+    ctx.ellipse(5, -74, 4, 4, 0, 0, Math.PI*2);
+    ctx.fillStyle = eye_color;
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(5, -74, 2, 2, 0, 0, Math.PI*2);
+    ctx.fillStyle = '#000';
+    ctx.fill();
+
+    // Eye glow
+    ctx.shadowColor = eye_color;
+    ctx.shadowBlur = 8;
+    ctx.beginPath();
+    ctx.arc(-5, -74, 2, 0, Math.PI*2);
+    ctx.arc(5, -74, 2, 0, Math.PI*2);
+    ctx.fillStyle = eye_color;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+  } else {
+    // Blink lines
+    ctx.beginPath();
+    ctx.moveTo(-9, -74); ctx.lineTo(-1, -74);
+    ctx.moveTo(1, -74); ctx.lineTo(9, -74);
+    ctx.strokeStyle = '#000'; ctx.lineWidth = 2; ctx.stroke();
+  }
+
+  // Nose
+  ctx.beginPath();
+  ctx.ellipse(2, -66, 4, 3, 0, 0, Math.PI*2);
+  ctx.fillStyle = '#5a2a00';
+  ctx.fill();
+  // nostrils
+  ctx.beginPath();
+  ctx.arc(-1, -65, 1.5, 0, Math.PI*2);
+  ctx.arc(4, -65, 1.5, 0, Math.PI*2);
+  ctx.fillStyle = '#2a0a00';
+  ctx.fill();
+
+  // Mouth - goofy
+  ctx.beginPath();
+  ctx.moveTo(-5, -61);
+  ctx.quadraticCurveTo(2, -56 + Math.sin(phase)*3, 9, -61);
+  ctx.strokeStyle = '#5a2a00';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Ears
+  ctx.beginPath();
+  ctx.ellipse(-18, -72, 5, 7, -0.3, 0, Math.PI*2);
+  ctx.fillStyle = body_color;
+  ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(18, -72, 5, 7, 0.3, 0, Math.PI*2);
+  ctx.fillStyle = body_color;
+  ctx.fill();
+
+  // Hair tufts
+  for (let i = -2; i <= 2; i++) {
+    ctx.beginPath();
+    ctx.moveTo(i*7, -88);
+    ctx.lineTo(i*7 + Math.random()*2-1, -96 + Math.abs(i)*2);
+    ctx.strokeStyle = fur_color;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+  }
+
+  ctx.restore(); // head
+
+  ctx.restore(); // main
+}
+
+function drawObstacle(ob) {
+  ctx.save();
+  const baseY = GROUND - ob.y;
+  if (ob.type === 'rock') {
+    const grd = ctx.createRadialGradient(ob.x + ob.w/2, baseY - ob.h/2, 2, ob.x + ob.w/2, baseY - ob.h/2, ob.w);
+    grd.addColorStop(0, '#9070c0');
+    grd.addColorStop(1, '#3a1f6b');
+    ctx.fillStyle = grd;
+    ctx.beginPath();
+    ctx.moveTo(ob.x + ob.w*0.1, baseY);
+    ctx.lineTo(ob.x, baseY - ob.h*0.6);
+    ctx.lineTo(ob.x + ob.w*0.2, baseY - ob.h);
+    ctx.lineTo(ob.x + ob.w*0.7, baseY - ob.h*1.05);
+    ctx.lineTo(ob.x + ob.w, baseY - ob.h*0.5);
+    ctx.lineTo(ob.x + ob.w*0.9, baseY);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#c0a0ff44';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    // crystal shard
+    ctx.beginPath();
+    ctx.moveTo(ob.x + ob.w*0.5, baseY - ob.h*0.9);
+    ctx.lineTo(ob.x + ob.w*0.4, baseY - ob.h*0.6);
+    ctx.lineTo(ob.x + ob.w*0.6, baseY - ob.h*0.6);
+    ctx.closePath();
+    ctx.fillStyle = '#e0c0ff88';
+    ctx.fill();
+  } else if (ob.type === 'tree') {
+    // Trunk
+    ctx.fillStyle = '#5a3010';
+    ctx.fillRect(ob.x + ob.w*0.3, baseY - ob.h*0.5, ob.w*0.4, ob.h*0.5);
+    // Foliage layers
+    const gc = ['#1a6b30', '#2a8a40', '#1a5525'];
+    for (let i = 0; i < 3; i++) {
+      ctx.beginPath();
+      ctx.moveTo(ob.x + ob.w/2, baseY - ob.h + i*18);
+      ctx.lineTo(ob.x - 4 + i*2, baseY - ob.h*0.45 + i*18);
+      ctx.lineTo(ob.x + ob.w + 4 - i*2, baseY - ob.h*0.45 + i*18);
+      ctx.closePath();
+      ctx.fillStyle = gc[i];
+      ctx.fill();
+    }
+    // Glowing eyes in the tree
+    ctx.shadowColor = '#ff4444';
+    ctx.shadowBlur = 8;
+    ctx.fillStyle = '#ff2222';
+    ctx.beginPath(); ctx.arc(ob.x+ob.w*0.35, baseY-ob.h*0.65, 2.5, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(ob.x+ob.w*0.65, baseY-ob.h*0.65, 2.5, 0, Math.PI*2); ctx.fill();
+    ctx.shadowBlur = 0;
+  } else { // ufo
+    const cy = baseY - ob.h/2 + Math.sin(frame*0.05)*5;
+    // glow
+    ctx.shadowColor = '#00ffaa';
+    ctx.shadowBlur = 20;
+    // dome
+    ctx.beginPath();
+    ctx.ellipse(ob.x + ob.w/2, cy - 8, ob.w*0.32, ob.h*0.55, 0, Math.PI, 0);
+    ctx.fillStyle = '#80ffee';
+    ctx.fill();
+    // saucer
+    ctx.beginPath();
+    ctx.ellipse(ob.x + ob.w/2, cy, ob.w/2, ob.h*0.25, 0, 0, Math.PI*2);
+    ctx.fillStyle = '#40c080';
+    ctx.fill();
+    // lights
+    for (let i = 0; i < 5; i++) {
+      const lx = ob.x + 8 + i*(ob.w-16)/4;
+      ctx.beginPath();
+      ctx.arc(lx, cy + 5, 3, 0, Math.PI*2);
+      ctx.fillStyle = (frame + i*20) % 40 < 20 ? '#ffff00' : '#ff4400';
+      ctx.fill();
+    }
+    // beam
+    ctx.beginPath();
+    ctx.moveTo(ob.x + ob.w/2 - 12, cy + ob.h*0.25);
+    ctx.lineTo(ob.x + ob.w/2 + 12, cy + ob.h*0.25);
+    ctx.lineTo(ob.x + ob.w/2 + 24, GROUND);
+    ctx.lineTo(ob.x + ob.w/2 - 24, GROUND);
+    ctx.fillStyle = 'rgba(0,255,170,0.08)';
+    ctx.fill();
+    ctx.shadowBlur = 0;
+  }
+  ctx.restore();
+}
+
+function getCollisionBox(sq_footY) {
+  return { x: sq.x - 14, y: sq_footY - 90, w: 28, h: 90 };
+}
+
+function checkCollision(ob, footY) {
+  const s = getCollisionBox(footY);
+  const ox = ob.x, oy = GROUND - ob.h, ow = ob.w, oh = ob.h;
+  return s.x < ox + ow - 4 && s.x + s.w > ox + 4 && s.y < oy + oh && s.y + s.h > oy;
+}
+
+// ---- Game Loop ----
+function startGame() {
+  score = 0; speed = 4; frame = 0;
+  sq.y = 0; sq.vy = 0; sq.isJumping = false;
+  sq.walkFrame = 0; sq.jumpFrame = 0;
+  obstacles.length = 0;
+  obstacleCooldown = 80;
+  gameState = 'running';
+  overlay.style.display = 'none';
+  loop();
+}
+
+function gameOver() {
+  gameState = 'dead';
+  hiScore = Math.max(hiScore, score);
+  hiEl.textContent = hiScore;
+  overlay.innerHTML = `<h2>💀 FARSH FARSH DOWN! 💀</h2><p>Score: ${score}</p><p>Hi: ${hiScore}</p><br><p class="blink">PRESS SPACE / TAP TO TRY AGAIN</p>`;
+  overlay.style.display = 'flex';
+  cancelAnimationFrame(animReq);
+}
+
+function loop() {
+  animReq = requestAnimationFrame(loop);
+  frame++;
+  ctx.clearRect(0, 0, W, H);
+
+  // Speed up
+  if (frame % 300 === 0) speed += 0.4;
+
+  // Obstacles
+  obstacleCooldown--;
+  if (obstacleCooldown <= 0) {
+    spawnObstacle();
+    obstacleCooldown = 60 + Math.floor(Math.random() * 60);
+  }
+
+  // Physics
+  sq.vy += 0.7; // gravity
+  sq.y -= sq.vy;
+  if (sq.y <= 0) {
+    sq.y = 0; sq.vy = 0; sq.isJumping = false;
+  }
+
+  // Walk anim
+  if (!sq.isJumping) {
+    sq.walkFrame += 0.08 * (speed / 4);
+  } else {
+    sq.jumpFrame++;
+  }
+
+  // Update obstacles
+  for (let i = obstacles.length - 1; i >= 0; i--) {
+    obstacles[i].x -= speed;
+    if (obstacles[i].x + obstacles[i].w < -20) {
+      obstacles.splice(i, 1);
+      score++;
+      scoreEl.textContent = score;
+    }
+  }
+
+  // Collision
+  const footY = GROUND - sq.y;
+  for (const ob of obstacles) {
+    if (checkCollision(ob, footY)) {
+      gameOver();
+      return;
+    }
+  }
+
+  // Draw obstacles
+  for (const ob of obstacles) drawObstacle(ob);
+
+  // Draw sasquatch
+  drawSasquatch(sq.x, footY, sq.walkFrame, sq.isJumping, sq.jumpFrame);
+
+  // Score
+  scoreEl.textContent = score;
+}
+
+// ---- Controls ----
+function handleInput() {
+  if (gameState === 'idle' || gameState === 'dead') {
+    startGame();
+  } else if (gameState === 'running') {
+    jump();
+  }
+}
+
+document.addEventListener('keydown', e => {
+  if (e.code === 'Space' || e.code === 'ArrowUp') {
+    e.preventDefault();
+    handleInput();
+  }
+});
+container.addEventListener('click', handleInput);
+container.addEventListener('touchstart', e => { e.preventDefault(); handleInput(); });
+
+// Draw idle frame
+(function idleDraw() {
+  ctx.clearRect(0, 0, W, H);
+  drawSasquatch(90, GROUND, Math.sin(Date.now()*0.002)*2, false, 0);
+  if (gameState === 'idle') requestAnimationFrame(idleDraw);
+})();
+</script>
+</body>
+</html>
